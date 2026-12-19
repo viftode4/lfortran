@@ -1778,6 +1778,7 @@ RUN(NAME complex16_tanh_overflow_01 LABELS gfortran llvm)
 RUN(NAME complex16_inverse_trig_signed_zero_01 LABELS gfortran llvm NO_FAST_MATH)
 
 RUN(NAME format_01 LABELS gfortran llvm fortran)
+RUN(NAME format_bw_large_01 LABELS gfortran llvm fortran)
 RUN(NAME format_02 LABELS gfortran llvm fortran)
 RUN(NAME format_04 LABELS gfortran llvm llvm_wasm llvm_wasm_emcc)
 RUN(NAME format_05 LABELS gfortran llvm llvm_wasm llvm_wasm_emcc)
