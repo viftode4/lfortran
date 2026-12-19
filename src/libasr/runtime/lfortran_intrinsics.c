@@ -7003,18 +7003,19 @@ LFORTRAN_API char* _lcompilers_string_format_fortran(lfortran_allocator_t* al, c
                         result_extent = result_len;
                     } else {
                         int bin_len = (int)strlen(binary_str);
-                        // Step 1: Pad with zeros to meet min_digit_cnt. The padded
-                        // digits can be longer than binary_str (m > 64), so they
-                        // go to their own heap buffer.
-                        char* digits = binary_str;
-                        char* padded = NULL;
+                        // Step 1: Pad with zeros to meet min_digit_cnt
                         if (min_digit_cnt > bin_len) {
-                            padded = (char*)internal_malloc((min_digit_cnt + 1) * sizeof(char));
                             int zero_padding = min_digit_cnt - bin_len;
-                            memset(padded, '0', zero_padding);
-                            strcpy(padded + zero_padding, binary_str);
-                            digits = padded;
-                            bin_len = min_digit_cnt;
+                            char* zeros = (char*)internal_malloc((zero_padding + 1) * sizeof(char));
+                            memset(zeros, '0', zero_padding);
+                            zeros[zero_padding] = '\0';
+                            char* tmp = (char*)internal_malloc((min_digit_cnt + 1) * sizeof(char));
+                            strcpy(tmp, zeros);
+                            strcat(tmp, binary_str);
+                            strcpy(binary_str, tmp);
+                            internal_free(tmp);
+                            internal_free(zeros);
+                            bin_len = (int)strlen(binary_str);
                         }
                         // Step 2: Pad with spaces to meet width
                         int padding_needed = width - bin_len;
@@ -7024,11 +7025,8 @@ LFORTRAN_API char* _lcompilers_string_format_fortran(lfortran_allocator_t* al, c
                             result_len += padding_needed;
                             result[result_len] = '\0';
                         }
-                        result = write_to_result_at_pos(al, result, &result_extent, result_len, digits, bin_len);
+                        result = write_to_result_at_pos(al, result, &result_extent, result_len, binary_str, bin_len);
                         result_len += bin_len;
-                        if (padded) {
-                            internal_free(padded);
-                        }
                     }
                 } else if (tolower(value[0]) == 'z') {
                     char* temp_buf = (char*)internal_malloc(1); temp_buf[0] = '\0';
